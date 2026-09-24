@@ -1,0 +1,1568 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptVault - Secure Your Digital Life</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --fg: #e5e7eb;
+            --fg-muted: #6b7280;
+            --accent: #00d4aa;
+            --accent-dim: #00d4aa33;
+            --card: #1a2234;
+            --border: #2d3748;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: var(--bg-primary);
+            color: var(--fg);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Background Grid */
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(0, 212, 170, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 170, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+
+        /* Gradient Orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 170, 0.3) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.25) 0%, transparent 70%);
+            bottom: 20%;
+            left: -100px;
+            animation: float 15s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.05); }
+        }
+
+        /* Glowing Border */
+        .glow-border {
+            position: relative;
+            background: var(--card);
+            border-radius: 16px;
+        }
+
+        .glow-border::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 17px;
+            padding: 1px;
+            background: linear-gradient(135deg, var(--accent), transparent 50%, rgba(59, 130, 246, 0.5));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        .glow-border:hover::before {
+            opacity: 1;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), #00b894);
+            color: var(--bg-primary);
+            font-weight: 600;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,0.2));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px -10px var(--accent);
+        }
+
+        .btn-primary:hover::after {
+            opacity: 1;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fg);
+            font-weight: 500;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        /* Input Styles */
+        .input-field {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            color: var(--fg);
+            font-size: 16px;
+            width: 100%;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-dim);
+        }
+
+        .input-field::placeholder {
+            color: var(--fg-muted);
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        @keyframes encrypt {
+            0% { content: 'Encrypting...'; }
+            25% { content: 'Hashing...'; }
+            50% { content: 'Securing...'; }
+            75% { content: 'Verifying...'; }
+            100% { content: 'Encrypted'; }
+        }
+
+        .animate-in {
+            animation: slideUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* Shield Animation */
+        .shield-container {
+            position: relative;
+            width: 120px;
+            height: 140px;
+        }
+
+        .shield-pulse {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            animation: pulse-ring 2s ease-out infinite;
+        }
+
+        .shield-pulse:nth-child(2) { animation-delay: 0.5s; }
+        .shield-pulse:nth-child(3) { animation-delay: 1s; }
+
+        /* File Type Icons */
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-secondary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #3b82f6);
+            border-radius: 4px;
+            transition: width 1s ease-out;
+        }
+
+        /* Tab Styles */
+        .tab-btn {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            color: var(--fg-muted);
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+        }
+
+        .tab-btn::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .tab-btn.active::after {
+            transform: scaleX(1);
+        }
+
+        /* Card Hover */
+        .feature-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--fg-muted);
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 768px) {
+            .orb { opacity: 0.2; }
+        }
+
+        /* Password Strength */
+        .strength-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .strength-segment {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .strength-segment.weak { background: var(--danger); }
+        .strength-segment.medium { background: var(--warning); }
+        .strength-segment.strong { background: var(--accent); }
+
+        /* Encryption Visualizer */
+        .encrypt-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+        }
+
+        .encrypt-cell {
+            aspect-ratio: 1;
+            background: var(--border);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .encrypt-cell.active {
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+        }
+    </style>
+</head>
+<body class="grid-bg min-h-screen">
+    <!-- Background Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-[#0a0e17]/80 border-b border-[#2d3748]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-18 py-4">
+                <!-- Logo -->
+                <div class="flex items-center gap-3 animate-in">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4aa] to-[#00b894] flex items-center justify-center">
+                        <svg class="w-6 h-6 text-[#0a0e17]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">CryptVault</span>
+                </div>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#features" class="text-[#9ca3af] hover:text-[#00d4aa] transition-colors">Features</a>
+                    <a href="#security" class="text-[#9ca3af] hover:text-[#00d4aa] transition-colors">Security</a>
+                    <a href="#how-it-works" class="text-[#9ca3af] hover:text-[#00d4aa] transition-colors">How It Works</a>
+                    <a href="#pricing" class="text-[#9ca3af] hover:text-[#00d4aa] transition-colors">Pricing</a>
+                </div>
+
+                <!-- CTA Buttons -->
+                <div class="hidden md:flex items-center gap-4">
+                    <button onclick="openModal('loginModal')" class="btn-secondary text-sm py-2 px-5">Log In</button>
+                    <button onclick="openModal('signupModal')" class="btn-primary text-sm py-2 px-5">Get Started</button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 text-[#9ca3af]" aria-label="Toggle menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden hidden bg-[#111827]/95 backdrop-blur-xl border-t border-[#2d3748]">
+            <div class="px-4 py-6 space-y-4">
+                <a href="#features" class="block text-[#9ca3af] hover:text-[#00d4aa] py-2">Features</a>
+                <a href="#security" class="block text-[#9ca3af] hover:text-[#00d4aa] py-2">Security</a>
+                <a href="#how-it-works" class="block text-[#9ca3af] hover:text-[#00d4aa] py-2">How It Works</a>
+                <a href="#pricing" class="block text-[#9ca3af] hover:text-[#00d4aa] py-2">Pricing</a>
+                <div class="pt-4 flex gap-3">
+                    <button onclick="openModal('loginModal')" class="btn-secondary flex-1 text-sm py-2">Log In</button>
+                    <button onclick="openModal('signupModal')" class="btn-primary flex-1 text-sm py-2">Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-32 pb-20 lg:pt-40 lg:pb-32 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div class="space-y-8">
+                    <div class="animate-in delay-1 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#00d4aa]/10 border border-[#00d4aa]/30 text-[#00d4aa] text-sm font-medium">
+                        <span class="w-2 h-2 rounded-full bg-[#00d4aa] animate-pulse"></span>
+                        Military-Grade Encryption Active
+                    </div>
+                    
+                    <h1 class="animate-in delay-2 text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight">
+                        Your Data,<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">Fortified Forever</span>
+                    </h1>
+                    
+                    <p class="animate-in delay-3 text-lg text-[#9ca3af] max-w-lg leading-relaxed">
+                        Lose your phone? No problem. Access your encrypted photos, videos, and passwords from any device, anywhere in the world. Zero-knowledge architecture means only you hold the key.
+                    </p>
+
+                    <div class="animate-in delay-4 flex flex-col sm:flex-row gap-4">
+                        <button onclick="openModal('signupModal')" class="btn-primary text-lg">
+                            Start Free Trial
+                            <svg class="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                        <button class="btn-secondary text-lg flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            Watch Demo
+                        </button>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="animate-in delay-5 flex items-center gap-8 pt-4">
+                        <div class="text-left">
+                            <div class="text-2xl font-bold text-[#00d4aa]">256-bit</div>
+                            <div class="text-xs text-[#6b7280] uppercase tracking-wide">AES Encryption</div>
+                        </div>
+                        <div class="w-px h-10 bg-[#2d3748]"></div>
+                        <div class="text-left">
+                            <div class="text-2xl font-bold text-[#00d4aa]">Zero</div>
+                            <div class="text-xs text-[#6b7280] uppercase tracking-wide">Knowledge Proof</div>
+                        </div>
+                        <div class="w-px h-10 bg-[#2d3748]"></div>
+                        <div class="text-left">
+                            <div class="text-2xl font-bold text-[#00d4aa]">99.99%</div>
+                            <div class="text-xs text-[#6b7280] uppercase tracking-wide">Uptime SLA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Content - Vault Preview -->
+                <div class="animate-in delay-3 relative">
+                    <div class="glow-border p-6 lg:p-8">
+                        <!-- Vault Header -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4aa] to-[#00b894] flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-[#0a0e17]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-semibold">My Secure Vault</div>
+                                    <div class="text-xs text-[#00d4aa] flex items-center gap-1">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#00d4aa]"></span>
+                                        End-to-End Encrypted
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-xs font-mono text-[#6b7280] bg-[#0a0e17] px-3 py-1.5 rounded-lg">
+                                v2.4.1
+                            </div>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div class="flex border-b border-[#2d3748] mb-6">
+                            <button class="tab-btn active" data-tab="photos">Photos</button>
+                            <button class="tab-btn" data-tab="videos">Videos</button>
+                            <button class="tab-btn" data-tab="passwords">Passwords</button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div id="tabContent" class="space-y-3 min-h-[200px]">
+                            <!-- Photos tab (default) -->
+                            <div class="file-item flex items-center gap-4 p-3 rounded-xl bg-[#0a0e17] hover:bg-[#111827] transition-colors cursor-pointer group">
+                                <div class="file-icon bg-gradient-to-br from-purple-500/20 to-purple-600/20 text-purple-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium truncate">vacation_2024.jpg</div>
+                                    <div class="text-xs text-[#6b7280]">2.4 MB • Encrypted</div>
+                                </div>
+                                <button class="opacity-0 group-hover:opacity-100 p-2 hover:bg-[#1a2234] rounded-lg transition-all">
+                                    <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="file-item flex items-center gap-4 p-3 rounded-xl bg-[#0a0e17] hover:bg-[#111827] transition-colors cursor-pointer group">
+                                <div class="file-icon bg-gradient-to-br from-blue-500/20 to-blue-600/20 text-blue-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium truncate">family_photo.png</div>
+                                    <div class="text-xs text-[#6b7280]">1.8 MB • Encrypted</div>
+                                </div>
+                                <button class="opacity-0 group-hover:opacity-100 p-2 hover:bg-[#1a2234] rounded-lg transition-all">
+                                    <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="file-item flex items-center gap-4 p-3 rounded-xl bg-[#0a0e17] hover:bg-[#111827] transition-colors cursor-pointer group">
+                                <div class="file-icon bg-gradient-to-br from-green-500/20 to-green-600/20 text-green-400">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="font-medium truncate">screenshot_doc.webp</div>
+                                    <div class="text-xs text-[#6b7280]">856 KB • Encrypted</div>
+                                </div>
+                                <button class="opacity-0 group-hover:opacity-100 p-2 hover:bg-[#1a2234] rounded-lg transition-all">
+                                    <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload Button -->
+                        <button class="w-full mt-4 py-3 border-2 border-dashed border-[#2d3748] rounded-xl text-[#6b7280] hover:border-[#00d4aa] hover:text-[#00d4aa] transition-colors flex items-center justify-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            Upload Encrypted Files
+                        </button>
+                    </div>
+
+                    <!-- Floating Security Badge -->
+                    <div class="absolute -bottom-4 -right-4 lg:-right-8 glow-border px-4 py-3 flex items-center gap-3 animate-bounce" style="animation-duration: 3s;">
+                        <div class="w-8 h-8 rounded-full bg-[#00d4aa]/20 flex items-center justify-center">
+                            <svg class="w-4 h-4 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </div>
+                        <div class="text-sm">
+                            <div class="font-semibold text-[#00d4aa]">Verified Secure</div>
+                            <div class="text-xs text-[#6b7280]">SOC 2 Compliant</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 lg:py-32 px-4 sm:px-6 lg:px-8 relative">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3b82f6]/10 border border-[#3b82f6]/30 text-[#3b82f6] text-sm font-medium mb-6">
+                    Powerful Features
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                    Everything You Need to<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">Protect Your Digital Life</span>
+                </h2>
+                <p class="text-lg text-[#9ca3af]">
+                    Comprehensive security suite designed for the modern digital lifestyle. Store, access, and manage your most sensitive data with confidence.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Feature 1 -->
+                <div class="feature-card glow-border p-8 reveal">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00d4aa]/20 to-[#00d4aa]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Secure Photo Storage</h3>
+                    <p class="text-[#9ca3af] mb-4">Upload unlimited photos with automatic AES-256 encryption. Your memories stay private, always.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#00d4aa]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card glow-border p-8 reveal" style="animation-delay: 0.1s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8b5cf6]/20 to-[#8b5cf6]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Video Encryption</h3>
+                    <p class="text-[#9ca3af] mb-4">Store and stream encrypted videos seamlessly. Perfect quality with military-grade protection.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#8b5cf6]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card glow-border p-8 reveal" style="animation-delay: 0.2s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#f59e0b]/20 to-[#f59e0b]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#f59e0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Password Manager</h3>
+                    <p class="text-[#9ca3af] mb-4">Generate, store, and autofill complex passwords. Never reuse passwords again.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#f59e0b]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card glow-border p-8 reveal" style="animation-delay: 0.3s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ef4444]/20 to-[#ef4444]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#ef4444]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Cross-Device Sync</h3>
+                    <p class="text-[#9ca3af] mb-4">Lost your phone? Access everything from any browser instantly. No app required.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#ef4444]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card glow-border p-8 reveal" style="animation-delay: 0.4s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#06b6d4]/20 to-[#06b6d4]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#06b6d4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">2FA Protection</h3>
+                    <p class="text-[#9ca3af] mb-4">Multi-factor authentication with TOTP, YubiKey, and biometric support.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#06b6d4]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card glow-border p-8 reveal" style="animation-delay: 0.5s;">
+                    <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#10b981]/20 to-[#10b981]/5 flex items-center justify-center mb-6">
+                        <svg class="w-7 h-7 text-[#10b981]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-semibold mb-3">Zero-Knowledge Architecture</h3>
+                    <p class="text-[#9ca3af] mb-4">We never see your data or master password. Only you can decrypt your files.</p>
+                    <div class="flex items-center gap-2 text-sm text-[#10b981]">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section id="security" class="py-20 lg:py-32 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0a0e17] via-[#111827]/50 to-[#0a0e17]"></div>
+        
+        <div class="max-w-7xl mx-auto relative">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <!-- Left - Security Visual -->
+                <div class="reveal order-2 lg:order-1">
+                    <div class="relative">
+                        <!-- Main Shield -->
+                        <div class="flex justify-center mb-8">
+                            <div class="shield-container">
+                                <div class="shield-pulse"></div>
+                                <div class="shield-pulse"></div>
+                                <div class="shield-pulse"></div>
+                                <svg class="relative z-10 w-full h-full text-[#00d4aa]" viewBox="0 0 120 140" fill="none">
+                                    <path d="M60 5L110 30V70C110 105 85 130 60 135C35 130 10 105 10 70V30L60 5Z" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.1"/>
+                                    <path d="M60 20L95 38V65C95 90 77 108 60 112C43 108 25 90 25 65V38L60 20Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.1"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M45 70L55 80L75 60"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Encryption Animation Grid -->
+                        <div class="glow-border p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-sm font-medium">Live Encryption Monitor</span>
+                                <span id="encryptionStatus" class="text-xs font-mono text-[#00d4aa]">ACTIVE</span>
+                            </div>
+                            <div id="encryptGrid" class="encrypt-grid mb-4"></div>
+                            <div class="progress-bar">
+                                <div id="securityProgress" class="progress-fill" style="width: 87%;"></div>
+                            </div>
+                            <div class="flex justify-between mt-2 text-xs text-[#6b7280]">
+                                <span>Security Score</span>
+                                <span class="text-[#00d4aa] font-mono">87/100</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right - Security Content -->
+                <div class="order-1 lg:order-2">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ef4444]/10 border border-[#ef4444]/30 text-[#ef4444] text-sm font-medium mb-6">
+                        Enterprise-Grade Security
+                    </div>
+                    
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                        Bank-Level Security<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">For Everyone</span>
+                    </h2>
+                    
+                    <p class="text-lg text-[#9ca3af] mb-8">
+                        Our multi-layered security approach ensures your data remains protected against even the most sophisticated attacks.
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Security Item -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-[#00d4aa]/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">AES-256 Encryption</h4>
+                                <p class="text-sm text-[#9ca3af]">Same standard used by governments and financial institutions worldwide.</p>
+                            </div>
+                        </div>
+
+                        <!-- Security Item -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-[#3b82f6]/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Zero-Knowledge Proof</h4>
+                                <p class="text-sm text-[#9ca3af]">Your master password never leaves your device. We can't access your data even if we wanted to.</p>
+                            </div>
+                        </div>
+
+                        <!-- Security Item -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-[#8b5cf6]/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#8b5cf6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Secure Enclave Processing</h4>
+                                <p class="text-sm text-[#9ca3af]">Sensitive operations happen in isolated hardware environments on supported devices.</p>
+                            </div>
+                        </div>
+
+                        <!-- Security Item -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 w-12 h-12 rounded-xl bg-[#f59e0b]/10 flex items-center justify-center">
+                                <svg class="w-6 h-6 text-[#f59e0b]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Automatic Backup Rotation</h4>
+                                <p class="text-sm text-[#9ca3af]">Multiple encrypted copies stored across geographically distributed data centers.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="py-20 lg:py-32 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#10b981]/10 border border-[#10b981]/30 text-[#10b981] text-sm font-medium mb-6">
+                    Simple Process
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                    Recover Your Data in<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">3 Simple Steps</span>
+                </h2>
+                <p class="text-lg text-[#9ca3af]">
+                    Lost your device? Don't panic. Here's how to get back everything securely.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <!-- Connection Line -->
+                <div class="hidden md:block absolute top-24 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-[#00d4aa] via-[#3b82f6] to-[#8b5cf6]"></div>
+
+                <!-- Step 1 -->
+                <div class="relative reveal">
+                    <div class="glow-border p-8 text-center h-full">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#00d4aa] to-[#00b894] flex items-center justify-center mx-auto mb-6 relative z-10 text-2xl font-bold text-[#0a0e17]">
+                            1
+                        </div>
+                        <h3 class="text-xl font-semibold mb-4">Open Any Browser</h3>
+                        <p class="text-[#9ca3af] mb-6">Go to cryptvault.app from any device - computer, tablet, or borrowed phone.</p>
+                        <div class="bg-[#0a0e17] rounded-xl p-4 font-mono text-sm text-center">
+                            <span class="text-[#00d4aa]">https://</span>cryptvault.app
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative reveal" style="animation-delay: 0.15s;">
+                    <div class="glow-border p-8 text-center h-full">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#2563eb] flex items-center justify-center mx-auto mb-6 relative z-10 text-2xl font-bold text-white">
+                            2
+                        </div>
+                        <h3 class="text-xl font-semibold mb-4">Verify Identity</h3>
+                        <p class="text-[#9ca3af] mb-6">Use your master password plus 2FA code from your backup authenticator app.</p>
+                        <div class="flex justify-center gap-2">
+                            <div class="w-8 h-8 rounded bg-[#0a0e17] flex items-center justify-center">
+                                <svg class="w-4 h-4 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                </svg>
+                            </div>
+                            <div class="w-8 h-8 rounded bg-[#0a0e17] flex items-center justify-center">
+                                <svg class="w-4 h-4 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <div class="w-8 h-8 rounded bg-[#0a0e17] flex items-center justify-center">
+                                <svg class="w-4 h-4 text-[#3b82f6]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative reveal" style="animation-delay: 0.3s;">
+                    <div class="glow-border p-8 text-center h-full">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#7c3aed] flex items-center justify-center mx-auto mb-6 relative z-10 text-2xl font-bold text-white">
+                            3
+                        </div>
+                        <h3 class="text-xl font-semibold mb-4">Download Everything</h3>
+                        <p class="text-[#9ca3af] mb-6">Access your photos, videos, and passwords. Download individually or as an archive.</p>
+                        <button class="inline-flex items-center gap-2 px-4 py-2 bg-[#8b5cf6]/20 text-[#8b5cf6] rounded-lg text-sm font-medium hover:bg-[#8b5cf6]/30 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Download All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-20 lg:py-32 px-4 sm:px-6 lg:px-8 relative">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#0a0e17] via-[#111827]/30 to-[#0a0e17]"></div>
+        
+        <div class="max-w-7xl mx-auto relative">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#f59e0b]/10 border border-[#f59e0b]/30 text-[#f59e0b] text-sm font-medium mb-6">
+                    Transparent Pricing
+                </div>
+                <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                    Choose Your<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">Protection Level</span>
+                </h2>
+                <p class="text-lg text-[#9ca3af]">
+                    Start free, upgrade when you need more. No hidden fees, cancel anytime.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Free Plan -->
+                <div class="glow-border p-8 reveal">
+                    <div class="text-sm font-medium text-[#9ca3af] uppercase tracking-wide mb-2">Free</div>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$0</span>
+                        <span class="text-[#6b7280]">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Up to 50 files
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            500MB storage
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Basic password manager
+                        </li>
+                        <li class="flex items-center gap-3 text-[#6b7280]">
+                            <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                            Priority support
+                        </li>
+                    </ul>
+                    <button class="btn-secondary w-full">Get Started</button>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="glow-border p-8 reveal relative border-[#00d4aa]/50" style="animation-delay: 0.1s;">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-[#00d4aa] to-[#00b894] rounded-full text-[#0a0e17] text-xs font-bold uppercase">
+                        Most Popular
+                    </div>
+                    <div class="text-sm font-medium text-[#00d4aa] uppercase tracking-wide mb-2">Pro</div>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$9</span>
+                        <span class="text-[#6b7280]">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Unlimited files
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            100GB storage
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Advanced password tools
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Priority 24/7 support
+                        </li>
+                    </ul>
+                    <button class="btn-primary w-full">Start Free Trial</button>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="glow-border p-8 reveal" style="animation-delay: 0.2s;">
+                    <div class="text-sm font-medium text-[#9ca3af] uppercase tracking-wide mb-2">Enterprise</div>
+                    <div class="flex items-baseline gap-1 mb-6">
+                        <span class="text-4xl font-bold">$29</span>
+                        <span class="text-[#6b7280]">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Everything in Pro
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            1TB storage
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Team management
+                        </li>
+                        <li class="flex items-center gap-3 text-[#9ca3af]">
+                            <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Dedicated account manager
+                        </li>
+                    </ul>
+                    <button class="btn-secondary w-full">Contact Sales</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 lg:py-32 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="glow-border p-8 lg:p-16 text-center relative overflow-hidden reveal">
+                <div class="absolute inset-0 bg-gradient-to-br from-[#00d4aa]/10 to-[#3b82f6]/10"></div>
+                <div class="relative">
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6">
+                        Ready to Secure Your<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00d4aa] to-[#3b82f6]">Digital Life?</span>
+                    </h2>
+                    <p class="text-lg text-[#9ca3af] mb-8 max-w-2xl mx-auto">
+                        Join over 2 million users who trust CryptVault with their most important data. Start protecting your memories today.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button onclick="openModal('signupModal')" class="btn-primary text-lg">
+                            Create Free Account
+                            <svg class="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                        <button class="btn-secondary text-lg">Schedule Demo</button>
+                    </div>
+                    <p class="mt-6 text-sm text-[#6b7280]">No credit card required. 14-day free trial on all plans.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t border-[#2d3748]">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <!-- Brand -->
+                <div class="md:col-span-1">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d4aa] to-[#00b894] flex items-center justify-center">
+                            <svg class="w-6 h-6 text-[#0a0e17]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold">CryptVault</span>
+                    </div>
+                    <p class="text-sm text-[#6b7280]">Military-grade encryption for everyone. Your data, your control.</p>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-sm text-[#9ca3af]">
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Security</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Integrations</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Company</h4>
+                    <ul class="space-y-2 text-sm text-[#9ca3af]">
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">About</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Blog</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Careers</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-[#9ca3af]">
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Terms of Service</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">Cookie Policy</a></li>
+                        <li><a href="#" class="hover:text-[#00d4aa] transition-colors">GDPR</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-[#2d3748]">
+                <p class="text-sm text-[#6b7280]">&copy; 2024 CryptVault. All rights reserved.</p>
+                <div class="flex items-center gap-4 mt-4 md:mt-0">
+                    <a href="#" class="w-10 h-10 rounded-lg bg-[#1a2234] flex items-center justify-center text-[#6b7280] hover:text-[#00d4aa] hover:bg-[#00d4aa]/10 transition-all" aria-label="Twitter">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-lg bg-[#1a2234] flex items-center justify-center text-[#6b7280] hover:text-[#00d4aa] hover:bg-[#00d4aa]/10 transition-all" aria-label="GitHub">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <a href="#" class="w-10 h-10 rounded-lg bg-[#1a2234] flex items-center justify-center text-[#6b7280] hover:text-[#00d4aa] hover:bg-[#00d4aa]/10 transition-all" aria-label="LinkedIn">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal('loginModal')"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="glow-border w-full max-w-md p-8 pointer-events-auto transform transition-all scale-95 opacity-0" id="loginModalContent">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-bold">Welcome Back</h2>
+                    <button onclick="closeModal('loginModal')" class="p-2 hover:bg-[#1a2234] rounded-lg transition-colors" aria-label="Close modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="loginForm" class="space-y-5" onsubmit="handleLogin(event)">
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="loginEmail">Email Address</label>
+                        <input type="email" id="loginEmail" class="input-field" placeholder="you@example.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="loginPassword">Master Password</label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" class="input-field pr-12" placeholder="Enter your master password" required>
+                            <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#00d4aa]" aria-label="Toggle password visibility">
+                                <svg class="w-5 h-5 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="login2FA">2FA Code</label>
+                        <input type="text" id="login2FA" class="input-field font-mono tracking-widest" placeholder="000000" maxlength="6">
+                    </div>
+                    <div class="flex items-center justify-between text-sm">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-[#2d3748] text-[#00d4aa] focus:ring-[#00d4aa] focus:ring-offset-0 bg-[#0a0e17]">
+                            <span class="text-[#9ca3af]">Remember this device</span>
+                        </label>
+                        <a href="#" class="text-[#00d4aa] hover:underline">Forgot password?</a>
+                    </div>
+                    <button type="submit" class="btn-primary w-full">
+                        Unlock Vault
+                        <svg class="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm text-[#6b7280]">
+                    Don't have an account? 
+                    <button onclick="switchModal('loginModal', 'signupModal')" class="text-[#00d4aa] hover:underline">Sign up</button>
+                </div>
+
+                <!-- Security Notice -->
+                <div class="mt-6 p-4 bg-[#0a0e17] rounded-xl border border-[#2d3748]">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-[#00d4aa] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                        </svg>
+                        <div class="text-xs text-[#9ca3af]">
+                            <strong class="text-[#00d4aa]">Secured Connection</strong><br>
+                            Your credentials are encrypted before leaving this device using AES-256-GCM.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal('signupModal')"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="glow-border w-full max-w-md p-8 pointer-events-auto transform transition-all scale-95 opacity-0" id="signupModalContent">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="text-2xl font-bold">Create Account</h2>
+                    <button onclick="closeModal('signupModal')" class="p-2 hover:bg-[#1a2234] rounded-lg transition-colors" aria-label="Close modal">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="signupForm" class="space-y-5" onsubmit="handleSignup(event)">
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="signupEmail">Email Address</label>
+                        <input type="email" id="signupEmail" class="input-field" placeholder="you@example.com" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="signupPassword">Create Master Password</label>
+                        <div class="relative">
+                            <input type="password" id="signupPassword" class="input-field pr-12" placeholder="Minimum 12 characters" required minlength="12" oninput="checkPasswordStrength(this.value)">
+                            <button type="button" onclick="togglePassword('signupPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-[#6b7280] hover:text-[#00d4aa]" aria-label="Toggle password visibility">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div id="passwordStrength" class="strength-bar">
+                            <div class="strength-segment"></div>
+                            <div class="strength-segment"></div>
+                            <div class="strength-segment"></div>
+                            <div class="strength-segment"></div>
+                        </div>
+                        <p id="strengthText" class="text-xs text-[#6b7280] mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2" for="confirmPassword">Confirm Master Password</label>
+                        <input type="password" id="confirmPassword" class="input-field" placeholder="Re-enter your password" required>
+                    </div>
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="w-4 h-4 mt-1 rounded border-[#2d3748] text-[#00d4aa] focus:ring-[#00d4aa] focus:ring-offset-0 bg-[#0a0e17]" required>
+                        <span class="text-sm text-[#9ca3af]">I agree to the <a href="#" class="text-[#00d4aa] hover:underline">Terms of Service</a> and <a href="#" class="text-[#00d4aa] hover:underline">Privacy Policy</a>. I understand my master password cannot be recovered if lost.</span>
+                    </label>
+                    <button type="submit" class="btn-primary w-full">
+                        Create Secure Vault
+                        <svg class="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm text-[#6b7280]">
+                    Already have an account? 
+                    <button onclick="switchModal('signupModal', 'loginModal')" class="text-[#00d4aa] hover:underline">Log in</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 z-[200] transform translate-y-20 opacity-0 transition-all duration-300">
+        <div class="glow-border px-6 py-4 flex items-center gap-4 shadow-2xl">
+            <div id="toastIcon" class="w-10 h-10 rounded-full bg-[#00d4aa]/20 flex items-center justify-center">
+                <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+            </div>
+            <div>
+                <div id="toastTitle" class="font-semibold">Success</div>
+                <div id="toastMessage" class="text-sm text-[#9ca3af]">Action completed successfully</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize variables first
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const encryptGrid = document.getElementById('encryptGrid');
+        
+        // Tab data
+        const tabData = {
+            photos: [
+                { name: 'vacation_2024.jpg', size: '2.4 MB', color: 'purple' },
+                { name: 'family_photo.png', size: '1.8 MB', color: 'blue' },
+                { name: 'screenshot_doc.webp', size: '856 KB', color: 'green' }
+            ],
+            videos: [
+                { name: 'birthday_party.mp4', size: '245 MB', color: 'red' },
+                { name: 'project_demo.mov', size: '128 MB', color: 'orange' },
+                { name: 'tutorial_recording.mp4', size: '89 MB', color: 'pink' }
+            ],
+            passwords: [
+                { name: 'gmail_account', type: 'password', strength: 'Strong' },
+                { name: 'online_banking', type: 'password', strength: 'Strong' },
+                { name: 'social_media', type: 'password', strength: 'Medium' }
+            ]
+        };
+
+        // Color mappings
+        const colorMap = {
+            purple: { bg: 'from-purple-500/20 to-purple-600/20', text: 'text-purple-400' },
+            blue: { bg: 'from-blue-500/20 to-blue-600/20', text: 'text-blue-400' },
+            green: { bg: 'from-green-500/20 to-green-600/20', text: 'text-green-400' },
+            red: { bg: 'from-red-500/20 to-red-600/20', text: 'text-red-400' },
+            orange: { bg: 'from-orange-500/20 to-orange-600/20', text: 'text-orange-400' },
+            pink: { bg: 'from-pink-500/20 to-pink-600/20', text: 'text-pink-400' }
+        };
+
+        // Mobile menu toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderTabContent(btn.dataset.tab);
+            });
+        });
+
+        function renderTabContent(tab) {
+            const container = document.getElementById('tabContent');
+            const items = tabData[tab];
+            
+            if (tab === 'passwords') {
+                container.innerHTML = items.map(item => `
+                    <div class="file-item flex items-center gap-4 p-3 rounded-xl bg-[#0a0e17] hover:bg-[#111827] transition-colors cursor-pointer group">
+                        <div class="file-icon bg-gradient-to-br from-[#f59e0b]/20 to-[#f59e0b]/10 text-[#f59e0b]">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                            </svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-medium truncate">${item.name}</div>
+                            <div class="text-xs ${item.strength === 'Strong' ? 'text-[#00d4aa]' : 'text-[#f59e0b]'}">${item.strength} Password</div>
+                        </div>
+                        <button class="opacity-0 group-hover:opacity-100 p-2 hover:bg-[#1a2234] rounded-lg transition-all">
+                            <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = items.map(item => {
+                    const colors = colorMap[item.color];
+                    return `
+                        <div class="file-item flex items-center gap-4 p-3 rounded-xl bg-[#0a0e17] hover:bg-[#111827] transition-colors cursor-pointer group">
+                            <div class="file-icon bg-gradient-to-br ${colors.bg} ${colors.text}">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${tab === 'videos' ? 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z' : 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'}"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="font-medium truncate">${item.name}</div>
+                                <div class="text-xs text-[#6b7280]">${item.size} • Encrypted</div>
+                            </div>
+                            <button class="opacity-0 group-hover:opacity-100 p-2 hover:bg-[#1a2234] rounded-lg transition-all">
+                                <svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(modalId + 'Content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const content = document.getElementById(modalId + 'Content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        function switchModal(fromId, toId) {
+            closeModal(fromId);
+            setTimeout(() => openModal(toId), 350);
+        }
+
+        // Password toggle
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        // Password strength checker
+        function checkPasswordStrength(password) {
+            const segments = document.querySelectorAll('#passwordStrength .strength-segment');
+            const strengthText = document.getElementById('strengthText');
+            
+            let strength = 0;
+            if (password.length >= 12) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            segments.forEach((seg, i) => {
+                seg.classList.remove('weak', 'medium', 'strong');
+                if (i < strength) {
+                    if (strength <= 1) seg.classList.add('weak');
+                    else if (strength <= 2) seg.classList.add('medium');
+                    else seg.classList.add('strong');
+                }
+            });
+
+            const messages = ['Too weak', 'Weak', 'Medium', 'Strong', 'Very Strong'];
+            strengthText.textContent = messages[strength];
+        }
+
+        // Form handlers
+        function handleLogin(e) {
+            e.preventDefault();
+            showToast('Vault Unlocked', 'Welcome back! Your secure vault is now accessible.');
+            closeModal('loginModal');
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const password = document.getElementById('signupPassword').value;
+            const confirm = document.getElementById('confirmPassword').value;
+            
+            if (password !== confirm) {
+                showToast('Error', 'Passwords do not match.', 'error');
+                return;
+            }
+            
+            showToast('Account Created', 'Your secure vault is being initialized. Check your email for verification.');
+            closeModal('signupModal');
+        }
+
+        // Toast notification
+        function showToast(title, message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastTitle.textContent = title;
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toastIcon.innerHTML = '<svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>';
+                toastIcon.className = 'w-10 h-10 rounded-full bg-red-400/20 flex items-center justify-content';
+            } else {
+                toastIcon.innerHTML = '<svg class="w-5 h-5 text-[#00d4aa]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>';
+                toastIcon.className = 'w-10 h-10 rounded-full bg-[#00d4aa]/20 flex items-center justify-center';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 4000);
+        }
+
+        // Initialize encryption grid animation
+        function initEncryptionGrid() {
+            if (!encryptGrid) return;
+            
+            for (let i = 0; i < 64; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'encrypt-cell';
+                encryptGrid.appendChild(cell);
+            }
+
+            setInterval(() => {
+                const cells = encryptGrid.querySelectorAll('.encrypt-cell');
+                const randomIndex = Math.floor(Math.random() * cells.length);
+                cells.forEach((cell, i) => {
+                    cell.classList.remove('active');
+                    if (i === randomIndex || i === (randomIndex + 1) % 64 || i === (randomIndex + 8) % 64) {
+                        cell.classList.add('active');
+                    }
+                });
+            }, 150);
+        }
+
+        // Scroll reveal observer
+        function initScrollReveal() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Close modals on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('loginModal');
+                closeModal('signupModal');
+            }
+        });
+
+        // Initialize everything when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            initEncryptionGrid();
+            initScrollReveal();
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    // Close mobile menu if open
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
